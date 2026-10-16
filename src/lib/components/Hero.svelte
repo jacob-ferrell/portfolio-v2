@@ -1,6 +1,4 @@
 <script>
-  import { onMount } from 'svelte';
-
   const specialties = [
     'distributed systems',
     'GraphQL API design',
@@ -8,48 +6,9 @@
     'CI/CD automation',
   ];
 
-  let typed = '';
-  let specialtyIndex = 0;
-
   function scrollTo(id) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   }
-
-  onMount(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      typed = specialties[0];
-      return;
-    }
-
-    let timer;
-    let deleting = false;
-    let char = 0;
-
-    function tick() {
-      const word = specialties[specialtyIndex];
-      if (!deleting) {
-        char++;
-        typed = word.slice(0, char);
-        if (char === word.length) {
-          deleting = true;
-          timer = setTimeout(tick, 2200);
-          return;
-        }
-        timer = setTimeout(tick, 55 + Math.random() * 45);
-      } else {
-        char--;
-        typed = word.slice(0, char);
-        if (char === 0) {
-          deleting = false;
-          specialtyIndex = (specialtyIndex + 1) % specialties.length;
-        }
-        timer = setTimeout(tick, deleting ? 28 : 350);
-      }
-    }
-
-    timer = setTimeout(tick, 600);
-    return () => clearTimeout(timer);
-  });
 </script>
 
 <section id="home">
@@ -60,9 +19,14 @@
     <p class="eyebrow" style="--stagger: 0">Hi, my name is</p>
     <h1 class="name" style="--stagger: 1">Jacob Ferrell<span class="dot">.</span></h1>
     <p class="title" style="--stagger: 2">Backend Software Engineer</p>
-    <p class="typed-line" style="--stagger: 3">
-      I build <span class="typed">{typed}</span><span class="caret" aria-hidden="true" />
-    </p>
+    <ul class="specialties" style="--stagger: 3" aria-label="Specialties">
+      {#each specialties as specialty, i}
+        <li class="chip" style="--chip-delay: {i * 70}ms">
+          <span class="chip-dot" aria-hidden="true" />
+          {specialty}
+        </li>
+      {/each}
+    </ul>
     <p class="bio" style="--stagger: 4">
       I design and build production backend systems end to end — from data modeling and API design
       to deployment and cloud infrastructure. I care about clean architecture, scalability, and
@@ -196,30 +160,47 @@
     font-weight: 600;
   }
 
-  .typed-line {
-    font-size: clamp(1rem, 2.5vw, 1.15rem);
-    color: var(--text-muted);
+  .specialties {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin: 0 0 1.5rem;
-    min-height: 1.6em;
+    padding: 0;
   }
 
-  .typed {
-    color: var(--accent);
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.85rem 0.38rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.85rem;
     font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--stagger, 0) * 90ms + var(--chip-delay, 0ms));
+    transition: color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
   }
 
-  .caret {
-    display: inline-block;
-    width: 2px;
-    height: 1.1em;
+  .chip:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px var(--accent-glow-soft);
+    transform: translateY(-1px);
+  }
+
+  .chip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
     background: var(--accent);
-    margin-left: 2px;
-    vertical-align: text-bottom;
-    animation: blink 1.1s steps(1) infinite;
-  }
-
-  @keyframes blink {
-    50% { opacity: 0; }
+    box-shadow: 0 0 0 3px var(--accent-subtle);
+    flex-shrink: 0;
   }
 
   .bio {
@@ -337,6 +318,11 @@
   @media (max-width: 640px) {
     .scroll-cue {
       display: none;
+    }
+
+    .chip {
+      font-size: 0.8rem;
+      padding: 0.32rem 0.75rem 0.32rem 0.62rem;
     }
   }
 </style>
