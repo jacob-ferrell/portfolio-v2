@@ -29,12 +29,14 @@
   import mavenImg     from '../../assets/softwareLogos/maven-original.svg';
   import gradleImg    from '../../assets/softwareLogos/gradle-original.svg';
   import junitImg     from '../../assets/softwareLogos/junit-plain.svg';
+  import cppImg       from '../../assets/softwareLogos/cplusplus-original.svg';
 
   const skillGroups = [
     {
       label: 'Languages',
       skills: [
         { name: 'Java',       icon: javaImg },
+        { name: 'C++',        icon: cppImg },
         { name: 'JavaScript', icon: jsImg },
         { name: 'Python',     icon: pythonImg },
         { name: 'HTML',       icon: htmlImg },
